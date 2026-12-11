@@ -1,7 +1,7 @@
 # 深度接口自动化测试配置
 
 # 深度接口数据文件路径
-DEEP_INTERFACE_DATA_FILE = r"C:\Users\15274\OneDrive\自助通深度接口自动化.txt"
+DEEP_INTERFACE_DATA_FILE = r"D:\OneDrive\自助通深度接口自动化.txt"
 
 # 期望响应码
 EXPECTED_CODE = "000000"
