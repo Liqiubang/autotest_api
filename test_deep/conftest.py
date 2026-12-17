@@ -120,10 +120,12 @@ def pytest_sessionfinish(session, exitstatus):
             screenshots_html = '<div class="screenshots">'
             for screenshot in r['screenshots']:
                 screenshot_name = os.path.basename(screenshot)
+                # 将绝对路径转换为相对路径（报告在 reports 目录，截图在 screenshots 目录）
+                screenshot_rel_path = f'../screenshots/{screenshot_name}'
                 screenshots_html += f'''
                 <details>
                     <summary class="toggle">📷 {screenshot_name}</summary>
-                    <img src="{screenshot}" alt="{screenshot_name}" style="max-width:100%;border:1px solid #ddd;border-radius:4px;margin-top:6px;" />
+                    <img src="{screenshot_rel_path}" alt="{screenshot_name}" style="max-width:100%;border:1px solid #ddd;border-radius:4px;margin-top:6px;" />
                 </details>'''
             screenshots_html += '</div>'
 
