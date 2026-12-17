@@ -1,8 +1,10 @@
 import json
 import os
+import pytest
 from datetime import datetime
 
 from config import EXPECTED_CODE
+from utils.smart_operation import SmartOperationHelper
 
 
 def run_case(results, client, name, api, body):
@@ -21,6 +23,8 @@ def run_case(results, client, name, api, body):
         'body': body,
         'response': {},
         'passed': False,
+        'type': 'api',
+        'screenshots': [],
     }
     try:
         response, url, headers, req_body = client.post(api, body)
@@ -37,6 +41,43 @@ def run_case(results, client, name, api, body):
         record['response'] = {'error': f'{type(e).__name__}: {e}'}
         results.append(record)
         raise
+
+
+def run_smart_case(results, name, passed, screenshots=None, url='', response=None):
+    """执行智能运营平台操作用例并记录结果。
+
+    Args:
+        results: 测试结果列表
+        name: 用例名称
+        passed: 是否通过
+        screenshots: 截图文件路径列表
+        url: 操作页面 URL
+        response: 操作响应信息
+    """
+    start_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    record = {
+        'name': name,
+        'time': start_time,
+        'end_time': start_time,
+        'url': url,
+        'headers': {},
+        'body': {},
+        'response': response or {'message': '智能运营平台操作'},
+        'passed': passed,
+        'type': 'smart_operation',
+        'screenshots': screenshots or [],
+    }
+    results.append(record)
+    return passed
+
+
+@pytest.fixture(scope="session")
+def smart_helper():
+    """智能运营平台辅助工具（session 级别，所有测试模块共享同一个浏览器）"""
+    helper = SmartOperationHelper(headless=False)
+    helper.start()
+    yield helper
+    helper.stop()
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -68,10 +109,33 @@ def pytest_sessionfinish(session, exitstatus):
         req_body = _format_json(r['body'])
         resp_body = _format_json(r['response'])
 
+        # 生成截图 HTML
+        screenshots_html = ''
+        if r.get('screenshots'):
+            screenshots_html = '<div class="screenshots">'
+            for screenshot in r['screenshots']:
+                screenshot_name = os.path.basename(screenshot)
+                # 将绝对路径转换为相对路径（报告在 test_v2_new/reports 目录，截图在 test_deep/screenshots 目录）
+                screenshot_rel_path = f'../../test_deep/screenshots/{screenshot_name}'
+                screenshots_html += f'''
+                <details>
+                    <summary class="toggle">📷 {screenshot_name}</summary>
+                    <img src="{screenshot_rel_path}" alt="{screenshot_name}" style="max-width:100%;border:1px solid #ddd;border-radius:4px;margin-top:6px;" />
+                </details>'''
+            screenshots_html += '</div>'
+
+        # 根据类型显示不同的标签
+        case_type = r.get('type', 'api')
+        type_label = '智能运营' if case_type == 'smart_operation' else '接口'
+        type_color = '#6c5ce7' if case_type == 'smart_operation' else '#00b894'
+
         rows_html += f'''
         <tr class="result-row">
             <td>{i}</td>
-            <td><strong>{r['name']}</strong></td>
+            <td>
+                <strong>{r['name']}</strong>
+                <span class="type-badge" style="background:{type_color}">{type_label}</span>
+            </td>
             <td><span class="status-badge" style="background:{status_color}">{status_icon} {status}</span></td>
             <td><code>{r['time']}</code><br><code>{r['end_time']}</code></td>
             <td><code class="url">{r['url']}</code></td>
@@ -92,6 +156,7 @@ def pytest_sessionfinish(session, exitstatus):
                     <summary class="toggle">Response</summary>
                     <pre class="json-block">{resp_body}</pre>
                 </details>
+                {screenshots_html}
             </td>
         </tr>'''
 
@@ -137,6 +202,10 @@ def pytest_sessionfinish(session, exitstatus):
                        max-height: 300px; overflow: auto; white-space: pre-wrap;
                        word-break: break-all; margin-top: 6px; display: none; }}
         details[open] .json-block {{ display: block; }}
+        .type-badge {{ display: inline-block; padding: 2px 8px; border-radius: 10px;
+                       color: #fff; font-size: 10px; font-weight: 600; margin-left: 6px; }}
+        .screenshots {{ margin-top: 8px; }}
+        .screenshots details {{ margin-bottom: 6px; }}
         .footer {{ text-align: center; color: #999; font-size: 12px; margin-top: 24px; }}
     </style>
 </head>

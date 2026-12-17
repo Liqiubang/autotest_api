@@ -114,7 +114,7 @@ class SmartOperationHelper:
         print(f"[SCREENSHOT] {filepath}")
         return filepath
 
-    def approve_qualification(self, company_name: str, timeout: int = 30000, max_retries: int = 3):
+    def approve_qualification(self, company_name: str, timeout: int = 30000, max_retries: int = 2):
         """审核通过资质
 
         在智能运营平台搜索指定公司并审核通过其资质申请。

@@ -34,3 +34,11 @@ EXPECTED_CODE = "000000"
 
 # 接口数据文件路径
 INTERFACE_DATA_FILE = r"D:\OneDrive\自助通统一接口自动化.txt"
+
+# 资质审核配置
+# 新增资质后需要在智能运营平台审核通过的公司名称
+QUALIFICATION_COMPANY_NAME = "北京星际光年科技有限公司"
+
+# 签名审核配置
+# 签名变更后需要在智能运营平台驳回的公司名称
+SIGNATURE_COMPANY_NAME = "北京星际光年科技有限公司"

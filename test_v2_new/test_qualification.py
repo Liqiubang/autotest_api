@@ -8,8 +8,9 @@ from config import (
     API_QUALIFICATION_UPDATE,
     EXPECTED_CODE,
     INTERFACE_DATA_FILE,
+    QUALIFICATION_COMPANY_NAME,
 )
-from conftest import run_case
+from conftest import run_case, run_smart_case
 from interface_parser import parse_interface_data
 from sms_client import SmsClient
 
@@ -63,6 +64,19 @@ class TestQualification:
         TestQualification.end_customer_id = end_customer_id
 
     @pytest.mark.order(3)
+    def test_qualification_approve(self, smart_helper):
+        """智能运营-资质审核通过"""
+        success, screenshots = smart_helper.approve_qualification(QUALIFICATION_COMPANY_NAME)
+        run_smart_case(
+            self.test_results,
+            name='智能运营-资质审核通过',
+            passed=success,
+            screenshots=screenshots,
+            url='http://smart-operation-dev.cm253.com/child-risk/review/end-r-contractAudit-change',
+        )
+        assert success, f"智能运营审核资质失败，公司名称: {QUALIFICATION_COMPANY_NAME}"
+
+    @pytest.mark.order(4)
     def test_qualification_update(self, client, interface_data):
         """测试资质编辑接口，endCustomerId 优先取资质新增返回值，否则用文件中的值"""
         update_body = interface_data['qualification']['update'].copy()
@@ -77,7 +91,20 @@ class TestQualification:
             f"资质编辑失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(4)
+    @pytest.mark.order(5)
+    def test_qualification_approve_edit(self, smart_helper):
+        """智能运营-资质编辑审核通过"""
+        success, screenshots = smart_helper.approve_qualification(QUALIFICATION_COMPANY_NAME)
+        run_smart_case(
+            self.test_results,
+            name='智能运营-资质编辑审核通过',
+            passed=success,
+            screenshots=screenshots,
+            url='http://smart-operation-dev.cm253.com/child-risk/review/end-r-contractAudit-change',
+        )
+        assert success, f"智能运营审核资质编辑失败，公司名称: {QUALIFICATION_COMPANY_NAME}"
+
+    @pytest.mark.order(6)
     def test_qualification_change_log_list(self, client, interface_data):
         """测试资质变更记录接口，endCustomerId 优先取资质新增返回值，否则用文件中的值"""
         body = interface_data['qualification']['change_log_list'].copy()
@@ -92,7 +119,7 @@ class TestQualification:
             f"资质变更记录查询失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(5)
+    @pytest.mark.order(7)
     def test_qualification_delete(self, client, interface_data):
         """测试资质删除接口，endCustomerId 优先取资质新增返回值，否则用文件中的值"""
         delete_body = interface_data['qualification']['delete'].copy()

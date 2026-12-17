@@ -9,8 +9,9 @@ from config import (
     API_SIGNATURE_REAL_NAME_UPDATE,
     EXPECTED_CODE,
     INTERFACE_DATA_FILE,
+    SIGNATURE_COMPANY_NAME,
 )
-from conftest import run_case
+from conftest import run_case, run_smart_case
 from interface_parser import parse_interface_data
 from sms_client import SmsClient
 
@@ -67,6 +68,19 @@ class TestSignature:
         )
 
     @pytest.mark.order(3)
+    def test_signature_reject_change(self, smart_helper):
+        """智能运营-签名变更驳回"""
+        success, screenshots = smart_helper.reject_signature_change("创蓝云智", SIGNATURE_COMPANY_NAME)
+        run_smart_case(
+            self.test_results,
+            name='智能运营-签名变更驳回',
+            passed=success,
+            screenshots=screenshots,
+            url='http://smart-operation-dev.cm253.com/child-risk/review/sign-apply',
+        )
+        assert success, "智能运营驳回签名变更申请失败"
+
+    @pytest.mark.order(4)
     def test_signature_list(self, client, interface_data):
         """测试分页查询签名接口"""
         response = run_case(
@@ -77,7 +91,7 @@ class TestSignature:
             f"分页查询签名失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(4)
+    @pytest.mark.order(5)
     def test_signature_detail(self, client, interface_data):
         """测试签名详情接口，signId 优先取签名新增返回值，否则用文件中的值"""
         body = interface_data['signature']['detail'].copy()
@@ -92,7 +106,7 @@ class TestSignature:
             f"签名详情失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(5)
+    @pytest.mark.order(6)
     def test_signature_operator_reject_reason(self, client, interface_data):
         """测试签名运营商驳回原因接口，signIds 优先取签名新增返回值，否则用文件中的值"""
         body = interface_data['signature']['operator_reject_reason'].copy()
@@ -107,7 +121,7 @@ class TestSignature:
             f"签名运营商驳回原因接口失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(6)
+    @pytest.mark.order(7)
     def test_signature_delete(self, client, interface_data):
         """测试签名删除接口，signId 优先取签名新增返回值，否则用文件中的值"""
         delete_body = interface_data['signature']['delete'].copy()
