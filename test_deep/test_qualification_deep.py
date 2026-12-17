@@ -218,6 +218,30 @@ class TestQualification:
             f"老接口-资质列表v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
+    @pytest.mark.order(14)
+    def test_12_qualification_delete_v1_2(self, client, interfaces):
+        """12、资质删除v1-2"""
+        iface = interfaces[11]
+        response = run_case(
+            self.test_results_deep, client, '12、资质删除v1-2',
+            iface['url'], iface['body'],
+        )
+        assert response.get("code") == EXPECTED_CODE, (
+            f"资质删除v1-2失败: code={response.get('code')}, msg={response.get('msg')}"
+        )
+
+    @pytest.mark.order(15)
+    def test_13_qualification_delete_v1_3(self, client, interfaces):
+        """13、资质删除v1-3"""
+        iface = interfaces[12]
+        response = run_case(
+            self.test_results_deep, client, '13、资质删除v1-3',
+            iface['url'], iface['body'],
+        )
+        assert response.get("code") == EXPECTED_CODE, (
+            f"资质删除v1-3失败: code={response.get('code')}, msg={response.get('msg')}"
+        )
+
 
 if __name__ == '__main__':
     pytest.main(['-v', '-s', __file__])

@@ -32,7 +32,7 @@ class TestSignature:
     @pytest.mark.order(1)
     def test_01_signature_add_v3(self, client, interfaces):
         """1、签名新增v3"""
-        iface = interfaces[11]
+        iface = interfaces[13]
         response = run_case(
             self.test_results_deep, client, '1、签名新增v3',
             iface['url'], iface['body'],
@@ -48,7 +48,7 @@ class TestSignature:
     @pytest.mark.order(2)
     def test_02_signature_delete_v1_3(self, client, interfaces):
         """2、签名删除v1-3，id 取签名新增v3返回的 id"""
-        iface = interfaces[12]
+        iface = interfaces[14]
         body = iface['body'].copy()
         if TestSignature.sig_v3_id is not None:
             body['id'] = str(TestSignature.sig_v3_id)
@@ -64,7 +64,7 @@ class TestSignature:
     @pytest.mark.order(3)
     def test_03_signature_add_v4(self, client, interfaces):
         """3、签名新增v4"""
-        iface = interfaces[13]
+        iface = interfaces[15]
         response = run_case(
             self.test_results_deep, client, '3、签名新增v4',
             iface['url'], iface['body'],
@@ -80,7 +80,7 @@ class TestSignature:
     @pytest.mark.order(4)
     def test_04_signature_delete_v1_4(self, client, interfaces):
         """4、签名删除v1-4，id 取签名新增v4返回的 id"""
-        iface = interfaces[14]
+        iface = interfaces[16]
         body = iface['body'].copy()
         if TestSignature.sig_v4_id is not None:
             body['id'] = str(TestSignature.sig_v4_id)
@@ -96,7 +96,7 @@ class TestSignature:
     @pytest.mark.order(5)
     def test_05_signature_add_v5(self, client, interfaces):
         """5、签名新增v5"""
-        iface = interfaces[15]
+        iface = interfaces[17]
         response = run_case(
             self.test_results_deep, client, '5、签名新增v5',
             iface['url'], iface['body'],
@@ -112,7 +112,7 @@ class TestSignature:
     @pytest.mark.order(6)
     def test_06_signature_delete_v1_5(self, client, interfaces):
         """6、签名删除v1-5，id 取签名新增v5返回的 id"""
-        iface = interfaces[16]
+        iface = interfaces[18]
         body = iface['body'].copy()
         if TestSignature.sig_v5_id is not None:
             body['id'] = str(TestSignature.sig_v5_id)
@@ -128,7 +128,7 @@ class TestSignature:
     @pytest.mark.order(7)
     def test_07_signature_add_v6(self, client, interfaces):
         """7、签名新增v6"""
-        iface = interfaces[17]
+        iface = interfaces[19]
         response = run_case(
             self.test_results_deep, client, '7、签名新增v6',
             iface['url'], iface['body'],
@@ -161,7 +161,7 @@ class TestSignature:
     @pytest.mark.order(9)
     def test_11_signature_real_name_modify_v3(self, client, interfaces):
         """8、签名实名修改v3，id 固定为 11950242（不依赖签名新增v6返回的 id）"""
-        iface = interfaces[18]
+        iface = interfaces[20]
         body = iface['body'].copy()
         body['id'] = REAL_NAME_MODIFY_SIG_ID
 
@@ -189,7 +189,7 @@ class TestSignature:
     @pytest.mark.order(11)
     def test_08_signature_delete_v1_6(self, client, interfaces):
         """9、签名删除v1-6，id 取签名新增v6返回的 id"""
-        iface = interfaces[19]
+        iface = interfaces[21]
         body = iface['body'].copy()
         if TestSignature.sig_v6_id is not None:
             body['id'] = str(TestSignature.sig_v6_id)
@@ -207,7 +207,7 @@ class TestSignature:
     @pytest.mark.order(12)
     def test_09_signature_query_v1(self, client, interfaces):
         """10、签名查询v1"""
-        iface = interfaces[20]
+        iface = interfaces[22]
         response = run_case(
             self.test_results_deep, client, '10、签名查询v1',
             iface['url'], iface['body'],
@@ -219,7 +219,7 @@ class TestSignature:
     @pytest.mark.order(13)
     def test_10_signature_list_v1(self, client, interfaces):
         """11、签名列表v1"""
-        iface = interfaces[21]
+        iface = interfaces[23]
         response = run_case(
             self.test_results_deep, client, '11、签名列表v1',
             iface['url'], iface['body'],
