@@ -1,8 +1,19 @@
 import json
 import os
+import pytest
 from datetime import datetime
 
 from test_deep.config_deep import EXPECTED_CODE
+from utils.smart_operation import SmartOperationHelper
+
+
+@pytest.fixture(scope="session")
+def smart_helper():
+    """智能运营平台辅助工具（session 级别，所有测试模块共享同一个浏览器）"""
+    helper = SmartOperationHelper(headless=False)
+    helper.start()
+    yield helper
+    helper.stop()
 
 
 def run_case(results, client, name, url, body, expected_code=None):

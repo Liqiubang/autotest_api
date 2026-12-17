@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 reports/
+utils/.browser_profile/
+utils/token.json

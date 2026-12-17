@@ -1,6 +1,6 @@
 import pytest
 
-from test_deep.config_deep import EXPECTED_CODE
+from test_deep.config_deep import EXPECTED_CODE, QUALIFICATION_COMPANY_NAME
 from test_deep.conftest import run_case
 from test_deep.deep_client import DeepClient
 from test_deep.deep_parser import get_by_index, parse_deep_interfaces
@@ -45,6 +45,12 @@ class TestQualification:
         TestQualification.qual_v2_id = qid
 
     @pytest.mark.order(2)
+    def test_01_1_approve_qualification_v2(self, smart_helper):
+        """智能运营审核通过资质v2"""
+        success = smart_helper.approve_qualification(QUALIFICATION_COMPANY_NAME)
+        assert success, f"智能运营审核资质失败，公司名称: {QUALIFICATION_COMPANY_NAME}"
+
+    @pytest.mark.order(3)
     def test_02_qualification_list_v1(self, client, interfaces):
         """资质列表v1"""
         iface = interfaces[1]
@@ -56,7 +62,7 @@ class TestQualification:
             f"资质列表v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(3)
+    @pytest.mark.order(4)
     def test_03_qualification_edit_v2(self, client, interfaces):
         """资质编辑v2，end_customer_id 取资质新增v2返回的 id"""
         iface = interfaces[2]
@@ -72,7 +78,7 @@ class TestQualification:
             f"资质编辑v2失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(4)
+    @pytest.mark.order(5)
     def test_04_qualification_change_log_v1(self, client, interfaces):
         """资质变更查询v1"""
         iface = interfaces[3]
@@ -88,7 +94,13 @@ class TestQualification:
             f"资质变更查询v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(5)
+    @pytest.mark.order(6)
+    def test_04_1_approve_qualification_edit(self, smart_helper):
+        """智能运营审核通过资质编辑（编辑后产生的变更记录需要审核）"""
+        success = smart_helper.approve_qualification(QUALIFICATION_COMPANY_NAME)
+        assert success, f"智能运营审核资质编辑失败，公司名称: {QUALIFICATION_COMPANY_NAME}"
+
+    @pytest.mark.order(7)
     def test_05_qualification_delete_v1(self, client, interfaces):
         """资质删除v1，end_customer_id 取资质新增v2返回的 id"""
         iface = interfaces[4]
@@ -106,7 +118,7 @@ class TestQualification:
 
     # =================== V1 流程 ===================
 
-    @pytest.mark.order(6)
+    @pytest.mark.order(8)
     def test_06_qualification_add_v1(self, client, interfaces):
         """资质新增v1"""
         iface = interfaces[5]
@@ -122,7 +134,7 @@ class TestQualification:
         assert qid is not None, f"资质新增v1未返回 id, response={response}"
         TestQualification.qual_v1_id = qid
 
-    @pytest.mark.order(7)
+    @pytest.mark.order(9)
     def test_07_qualification_edit_v1(self, client, interfaces):
         """资质编辑v1，end_customer_id 取资质新增v1返回的 id"""
         iface = interfaces[6]
@@ -138,7 +150,7 @@ class TestQualification:
             f"资质编辑v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(8)
+    @pytest.mark.order(10)
     def test_08_qualification_delete_v1_1(self, client, interfaces):
         """资质删除v1-1，end_customer_id 取资质新增v1返回的 id"""
         iface = interfaces[7]
@@ -156,7 +168,7 @@ class TestQualification:
 
     # =================== 老接口流程 ===================
 
-    @pytest.mark.order(9)
+    @pytest.mark.order(11)
     def test_09_old_qualification_add_v1(self, client, interfaces):
         """老接口-资质新增v1"""
         iface = interfaces[8]
@@ -168,7 +180,7 @@ class TestQualification:
             f"老接口-资质新增v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(10)
+    @pytest.mark.order(12)
     def test_10_old_qualification_add_v2(self, client, interfaces):
         """老接口-资质新增v2"""
         iface = interfaces[9]
@@ -180,7 +192,7 @@ class TestQualification:
             f"老接口-资质新增v2失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(11)
+    @pytest.mark.order(13)
     def test_11_old_qualification_list_v1(self, client, interfaces):
         """老接口-资质列表v1"""
         iface = interfaces[10]

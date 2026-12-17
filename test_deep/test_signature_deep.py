@@ -1,6 +1,6 @@
 import pytest
 
-from test_deep.config_deep import EXPECTED_CODE, REAL_NAME_MODIFY_SIG_ID
+from test_deep.config_deep import EXPECTED_CODE, REAL_NAME_MODIFY_SIG_ID, SIGNATURE_COMPANY_NAME
 from test_deep.conftest import run_case
 from test_deep.deep_client import DeepClient
 from test_deep.deep_parser import parse_deep_interfaces
@@ -141,9 +141,17 @@ class TestSignature:
         assert sid is not None, f"签名新增v6未返回 id, response={response}"
         TestSignature.sig_v6_id = sid
 
-    # =================== 签名实名修改 ===================
+    # =================== 签名审核 ===================
 
     @pytest.mark.order(8)
+    def test_07_1_approve_signature_v6(self, smart_helper):
+        """智能运营审核通过签名v6"""
+        success = smart_helper.approve_signature(SIGNATURE_COMPANY_NAME)
+        assert success, f"智能运营审核签名失败，公司名称: {SIGNATURE_COMPANY_NAME}"
+
+    # =================== 签名实名修改 ===================
+
+    @pytest.mark.order(9)
     def test_11_signature_real_name_modify_v3(self, client, interfaces):
         """签名实名修改v3，id 固定为 11950242（不依赖签名新增v6返回的 id）"""
         iface = interfaces[18]
@@ -158,7 +166,13 @@ class TestSignature:
             f"签名实名修改v3失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(9)
+    @pytest.mark.order(10)
+    def test_11_1_reject_signature_change(self, smart_helper):
+        """智能运营驳回签名变更申请"""
+        success = smart_helper.reject_signature_change("创蓝云智", "北京星际光年科技有限公司")
+        assert success, "智能运营驳回签名变更申请失败"
+
+    @pytest.mark.order(11)
     def test_08_signature_delete_v1_6(self, client, interfaces):
         """签名删除v1-6，id 取签名新增v6返回的 id"""
         iface = interfaces[19]
@@ -176,7 +190,7 @@ class TestSignature:
 
     # =================== 签名查询/列表 ===================
 
-    @pytest.mark.order(10)
+    @pytest.mark.order(12)
     def test_09_signature_query_v1(self, client, interfaces):
         """签名查询v1"""
         iface = interfaces[20]
@@ -188,7 +202,7 @@ class TestSignature:
             f"签名查询v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
 
-    @pytest.mark.order(11)
+    @pytest.mark.order(13)
     def test_10_signature_list_v1(self, client, interfaces):
         """签名列表v1"""
         iface = interfaces[21]

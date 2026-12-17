@@ -17,3 +17,11 @@ DEEP_USERNAME = "15274438095"
 DEEP_TIMESTAMP = "1786624399214"
 DEEP_SIGNATURE = "a062bb844fb423bc5e9923e73f6651d5"
 DEEP_API_NAME = "YZM2910712"
+
+# 资质审核配置
+# 新增资质后需要在智能运营平台审核通过的公司名称
+QUALIFICATION_COMPANY_NAME = "北京星际光年科技有限公司"
+
+# 签名审核配置
+# 新增签名后需要在智能运营平台审核通过的公司名称
+SIGNATURE_COMPANY_NAME = "深度新增v6"
