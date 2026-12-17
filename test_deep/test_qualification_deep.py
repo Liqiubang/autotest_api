@@ -23,6 +23,10 @@ class TestQualification:
     qual_v2_id = None
     # 资质新增v1 返回的 id
     qual_v1_id = None
+    # 老接口-资质新增v1 返回的 id
+    old_qual_v1_id = None
+    # 老接口-资质新增v2 返回的 id
+    old_qual_v2_id = None
 
     test_results_deep = []
 
@@ -193,6 +197,10 @@ class TestQualification:
         assert response.get("code") == EXPECTED_CODE, (
             f"老接口-资质新增v1失败: code={response.get('code')}, msg={response.get('msg')}"
         )
+        data = response.get("data", {})
+        qid = data.get("id") or data.get("endCustomerId") if isinstance(data, dict) else None
+        assert qid is not None, f"老接口-资质新增v1未返回 id, response={response}"
+        TestQualification.old_qual_v1_id = qid
 
     @pytest.mark.order(12)
     def test_10_old_qualification_add_v2(self, client, interfaces):
@@ -205,6 +213,10 @@ class TestQualification:
         assert response.get("code") == EXPECTED_CODE, (
             f"老接口-资质新增v2失败: code={response.get('code')}, msg={response.get('msg')}"
         )
+        data = response.get("data", {})
+        qid = data.get("id") or data.get("endCustomerId") if isinstance(data, dict) else None
+        assert qid is not None, f"老接口-资质新增v2未返回 id, response={response}"
+        TestQualification.old_qual_v2_id = qid
 
     @pytest.mark.order(13)
     def test_11_old_qualification_list_v1(self, client, interfaces):
@@ -220,11 +232,15 @@ class TestQualification:
 
     @pytest.mark.order(14)
     def test_12_qualification_delete_v1_2(self, client, interfaces):
-        """12、资质删除v1-2"""
+        """12、资质删除v1-2，end_customer_id 取老接口-资质新增v1返回的 id"""
         iface = interfaces[11]
+        body = iface['body'].copy()
+        if TestQualification.old_qual_v1_id is not None:
+            body['end_customer_id'] = str(TestQualification.old_qual_v1_id)
+
         response = run_case(
             self.test_results_deep, client, '12、资质删除v1-2',
-            iface['url'], iface['body'],
+            iface['url'], body,
         )
         assert response.get("code") == EXPECTED_CODE, (
             f"资质删除v1-2失败: code={response.get('code')}, msg={response.get('msg')}"
@@ -232,11 +248,15 @@ class TestQualification:
 
     @pytest.mark.order(15)
     def test_13_qualification_delete_v1_3(self, client, interfaces):
-        """13、资质删除v1-3"""
+        """13、资质删除v1-3，end_customer_id 取老接口-资质新增v2返回的 id"""
         iface = interfaces[12]
+        body = iface['body'].copy()
+        if TestQualification.old_qual_v2_id is not None:
+            body['end_customer_id'] = str(TestQualification.old_qual_v2_id)
+
         response = run_case(
             self.test_results_deep, client, '13、资质删除v1-3',
-            iface['url'], iface['body'],
+            iface['url'], body,
         )
         assert response.get("code") == EXPECTED_CODE, (
             f"资质删除v1-3失败: code={response.get('code')}, msg={response.get('msg')}"
