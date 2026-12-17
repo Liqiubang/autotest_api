@@ -1,7 +1,11 @@
 # 深度接口自动化测试配置
+import os
+
+# 项目根目录（test_deep 的父目录）
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 深度接口数据文件路径
-DEEP_INTERFACE_DATA_FILE = r"D:\OneDrive\自助通深度接口自动化.txt"
+DEEP_INTERFACE_DATA_FILE = os.path.join(_PROJECT_ROOT, "自助通深度接口自动化.txt")
 
 # 期望响应码
 EXPECTED_CODE = "000000"

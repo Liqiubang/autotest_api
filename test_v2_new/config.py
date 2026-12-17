@@ -1,4 +1,8 @@
 # 接口自动化测试配置
+import os
+
+# 项目根目录（test_v2_new 的父目录）
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 环境变量（对应前置脚本中的配置）
 APP_ID = "DEV_JDWQHYR9JHF"          # 替换为实际的 AppId
@@ -33,7 +37,7 @@ API_TEMPLATE_DELETE = "/sms/v2/template/delete"
 EXPECTED_CODE = "000000"
 
 # 接口数据文件路径
-INTERFACE_DATA_FILE = r"D:\OneDrive\自助通统一接口自动化.txt"
+INTERFACE_DATA_FILE = os.path.join(_PROJECT_ROOT, "自助通统一接口自动化.txt")
 
 # 资质审核配置
 # 新增资质后需要在智能运营平台审核通过的公司名称
