@@ -104,15 +104,7 @@ def merge_reports():
         </tr>'''
 
         rows = data['rows_html']
-        # 替换序号
-        def replace_row_num(match):
-            nonlocal row_num
-            old_num = match.group(1)
-            result = match.group(0).replace(f'<td>{old_num}</td>', f'<td>{row_num}</td>')
-            row_num += 1
-            return result
-        rows = re.sub(r'<td>(\d+)</td>', replace_row_num, rows, count=1)
-        # 简单处理：直接用正则替换每行开头的序号
+        # 直接用正则替换每行开头的序号
         row_pattern = re.compile(r'<tr class="result-row">\s*<td>\d+</td>')
         def replacer(m):
             nonlocal row_num
