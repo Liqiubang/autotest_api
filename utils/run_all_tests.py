@@ -3,6 +3,8 @@ import os
 import sys
 import subprocess
 import re
+import glob
+import webbrowser
 from datetime import datetime
 
 
@@ -66,8 +68,13 @@ def parse_html_report(report_path):
     }
 
 
-def merge_reports():
-    """合并两个测试套件的报告"""
+def merge_reports(start_time=None, end_time=None):
+    """合并两个测试套件的报告
+
+    Args:
+        start_time: 测试开始时间
+        end_time: 测试结束时间
+    """
     deep_report = os.path.join(PROJECT_ROOT, 'test_deep', 'reports', 'report_deep.html')
     v2_report = os.path.join(PROJECT_ROOT, 'test_v2_new', 'reports', 'report.html')
 
@@ -82,6 +89,21 @@ def merge_reports():
     total = (deep_data['total'] if deep_data else 0) + (v2_data['total'] if v2_data else 0)
     passed = (deep_data['passed'] if deep_data else 0) + (v2_data['passed'] if v2_data else 0)
     failed = (deep_data['failed'] if deep_data else 0) + (v2_data['failed'] if v2_data else 0)
+
+    # 计算总耗时
+    duration_str = ""
+    if start_time and end_time:
+        duration_seconds = (end_time - start_time).total_seconds()
+        if duration_seconds < 60:
+            duration_str = f"{duration_seconds:.1f} 秒"
+        elif duration_seconds < 3600:
+            minutes = int(duration_seconds // 60)
+            seconds = int(duration_seconds % 60)
+            duration_str = f"{minutes} 分 {seconds} 秒"
+        else:
+            hours = int(duration_seconds // 3600)
+            minutes = int((duration_seconds % 3600) // 60)
+            duration_str = f"{hours} 小时 {minutes} 分"
 
     # 合并表格行，重新编号
     all_rows = ''
@@ -104,6 +126,15 @@ def merge_reports():
         </tr>'''
 
         rows = data['rows_html']
+
+        # 修复截图路径：从各个子报告的路径转换为合并报告的路径
+        # test_deep/reports/ 中的 ../screenshots/ -> ../test_deep/screenshots/
+        # test_v2_new/reports/ 中的 ../screenshots/ -> ../test_v2_new/screenshots/
+        if suite_name == '深度接口':
+            rows = rows.replace('../screenshots/', '../test_deep/screenshots/')
+        elif suite_name == '统一接口':
+            rows = rows.replace('../screenshots/', '../test_v2_new/screenshots/')
+
         # 直接用正则替换每行开头的序号
         row_pattern = re.compile(r'<tr class="result-row">\s*<td>\d+</td>')
         def replacer(m):
@@ -117,6 +148,9 @@ def merge_reports():
 
     # 生成合并报告
     report_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    start_time_str = start_time.strftime('%Y-%m-%d %H:%M:%S') if start_time else "N/A"
+    end_time_str = end_time.strftime('%Y-%m-%d %H:%M:%S') if end_time else "N/A"
+
     html = f'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -139,6 +173,13 @@ def merge_reports():
         .card.total .num {{ color: #6c5ce7; }}
         .card.pass .num {{ color: #28a745; }}
         .card.fail .num {{ color: #dc3545; }}
+        .time-info {{ background: #fff; border-radius: 8px; padding: 16px 24px;
+                      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }}
+        .time-info .row {{ display: flex; justify-content: space-between; padding: 8px 0;
+                          border-bottom: 1px solid #eee; }}
+        .time-info .row:last-child {{ border-bottom: none; }}
+        .time-info .label {{ color: #666; font-size: 14px; }}
+        .time-info .value {{ color: #333; font-size: 14px; font-weight: 600; }}
         table {{ width: 100%; border-collapse: collapse; background: #fff;
                  border-radius: 8px; overflow: hidden;
                  box-shadow: 0 1px 4px rgba(0,0,0,0.08); }}
@@ -173,6 +214,21 @@ def merge_reports():
         <div class="meta">报告生成时间：{report_time} &nbsp;|&nbsp; 测试套件：深度接口 + 统一接口</div>
     </div>
 
+    <div class="time-info">
+        <div class="row">
+            <span class="label">开始时间</span>
+            <span class="value">{start_time_str}</span>
+        </div>
+        <div class="row">
+            <span class="label">结束时间</span>
+            <span class="value">{end_time_str}</span>
+        </div>
+        <div class="row">
+            <span class="label">总耗时</span>
+            <span class="value">{duration_str}</span>
+        </div>
+    </div>
+
     <div class="summary">
         <div class="card total"><div class="num">{total}</div><div class="label">总计用例</div></div>
         <div class="card pass"><div class="num">{passed}</div><div class="label">通过</div></div>
@@ -201,23 +257,58 @@ def merge_reports():
 </body>
 </html>'''
 
-    # 保存合并报告
+    # 保存合并报告（带时间戳）
     reports_dir = os.path.join(PROJECT_ROOT, 'reports')
     os.makedirs(reports_dir, exist_ok=True)
-    report_file = os.path.join(reports_dir, 'report_all.html')
+
+    # 生成带时间戳的报告文件名
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    report_file = os.path.join(reports_dir, f'report_all_{timestamp}.html')
+
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write(html)
 
+    # 同时保存一份最新的报告（不带时间戳，方便快速访问）
+    latest_report = os.path.join(reports_dir, 'report_all.html')
+    with open(latest_report, 'w', encoding='utf-8') as f:
+        f.write(html)
+
+    # 保留最新的5份报告，删除旧的
+    report_pattern = os.path.join(reports_dir, 'report_all_*.html')
+    all_reports = sorted(glob.glob(report_pattern), reverse=True)
+
+    # 删除超过5份的旧报告
+    if len(all_reports) > 5:
+        for old_report in all_reports[5:]:
+            try:
+                os.remove(old_report)
+                print(f'  已删除旧报告: {os.path.basename(old_report)}')
+            except Exception as e:
+                print(f'  删除报告失败: {old_report}, 错误: {e}')
+
     print(f'\n{"="*60}')
     print(f' 合并测试报告已生成: {report_file}')
+    print(f' 最新报告: {latest_report}')
     print(f' 总计: {total} | 通过: {passed} | 失败: {failed}')
+    if duration_str:
+        print(f' 总耗时: {duration_str}')
     print(f'{"="*60}')
+
+    # 自动在浏览器中打开最新报告
+    try:
+        webbrowser.open(f'file://{latest_report}')
+        print(f' 已在浏览器中打开报告')
+    except Exception as e:
+        print(f' 自动打开报告失败: {e}')
 
 
 if __name__ == '__main__':
     # 将项目根目录添加到 Python 路径
     if PROJECT_ROOT not in sys.path:
         sys.path.insert(0, PROJECT_ROOT)
+
+    # 记录开始时间
+    start_time = datetime.now()
 
     # 运行两个测试套件
     exit_code = 0
@@ -230,7 +321,10 @@ if __name__ == '__main__':
     if code2 != 0:
         exit_code = 1
 
-    # 合并报告
-    merge_reports()
+    # 记录结束时间
+    end_time = datetime.now()
+
+    # 合并报告（传入开始和结束时间）
+    merge_reports(start_time, end_time)
 
     sys.exit(exit_code)
