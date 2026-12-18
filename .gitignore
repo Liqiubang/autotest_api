@@ -6,3 +6,5 @@ __pycache__/
 reports/
 utils/.browser_profile/
 utils/token.json
+test_deep/screenshots/
+test_v2_new/screenshots/
